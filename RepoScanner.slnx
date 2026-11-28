@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RepoScanner.Core/RepoScanner.Core.csproj" />
+    <Project Path="src/RepoScanner.Mcp/RepoScanner.Mcp.csproj" />
+    <Project Path="src/RepoScanner.Scanners/RepoScanner.Scanners.csproj" />
+  </Folder>
+</Solution>
