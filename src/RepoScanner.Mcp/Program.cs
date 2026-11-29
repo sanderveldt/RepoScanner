@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-// stdout for MPC messages, trace so every log level goes to stderr
+// Keeps only MCP messages in stdout for the client, sends all log output to stderr
 builder.Logging.AddConsole(options =>
 {
     options.LogToStandardErrorThreshold = LogLevel.Trace;
