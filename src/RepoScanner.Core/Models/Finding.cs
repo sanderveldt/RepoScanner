@@ -11,5 +11,5 @@ public sealed record Finding
     public required string Fingerprint { get; init; }
     public string? Commit { get; init; }
     public string? Author { get; init; }
-    public DateOnly? Date { get; init; }
+    public string? Date { get; init; }
 }
