@@ -13,12 +13,10 @@ public static class DependencyInjection
     {
         services.AddSingleton<IProcessRunner, ProcessRunner>();
         services.AddSingleton<GitLeaksOptions>(gitLeaksOptions);
+
+        services.AddTransient<GitLeaksScanner>();
         services.AddTransient<IScanner, GitLeaksScanner>();
-
-        using var provider = services.BuildServiceProvider();
-
-        var scanner = provider.GetRequiredService<IScanner>();
-
+        
         return services;    
     }
 }
