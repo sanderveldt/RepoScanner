@@ -80,9 +80,55 @@ public sealed class GitLeaksScanner(
                 stopwatch.Elapsed);
         }
 
+        if (result.ExitCode is not (0 or GitLeaksOptions.ExitCode))
+        {
+            string detail = result.StandardError.Trim();
 
+            if (detail.Length > MaxErrorLength)
+            {
+                detail = detail[..MaxErrorLength] + "...";
+            }
 
+            string errorMessage = "Gitleaks scan failed with exit code " +
+                                 $"'{result.ExitCode}'. {detail}";
+            
+            return ScanResult.Failed(
+                Name, 
+                errorMessage, 
+                stopwatch.Elapsed);
+        }
+
+        if (string.IsNullOrWhiteSpace(result.StandardOutput))
+        {
+            return ScanResult.Failed(
+                Name, 
+                "Gitleaks scan returned no report.", 
+                stopwatch.Elapsed);
+        }
+
+        try
+        {
+            var findings = GitLeaksReportParser
+                .ParseReport(result.StandardOutput, repoPath);
+            
+            if (result.ExitCode == GitLeaksOptions.ExitCode 
+                && findings.Count == 0)
+            {
+                return ScanResult.Failed(
+                    Name, 
+                    "Gitleaks scan found leaks but returned no findings.", 
+                    stopwatch.Elapsed);
+            }
+
+            return ScanResult.Succeeded(
+                Name, 
+                findings, 
+                stopwatch.Elapsed);
+        }
+        catch (JsonException)
+        {
+            return ScanResult.Failed(
+                Name, "Gitleaks returned invalid JSON.", stopwatch.Elapsed);
+        } 
     }
-
-    
 }
