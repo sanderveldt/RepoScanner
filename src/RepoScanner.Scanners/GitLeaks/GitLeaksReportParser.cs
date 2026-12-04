@@ -29,10 +29,9 @@ internal static class GitLeaksReportParser
         {
             RuleId = item.RuleID,
             Description = item.Description,
-            FilePath = ToRelativePath(item.FilePath, repoRoot),
+            FilePath = ToRelativePath(item.File, repoRoot),
             StartLine = item.StartLine,
             EndLine = item.EndLine,
-            Match = item.Match,
             Fingerprint = item.Fingerprint,
             Commit = item.Commit,
             Author = item.Author,
