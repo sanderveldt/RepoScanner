@@ -64,14 +64,24 @@ public sealed class GitLeaksScanner(
             repoPath
         ];
 
-
-        ProcessResult result = await processRunner
-            .RunAsync(
-                options.ExecutablePath,
-                arguments,
-                options.Timeout,
-                cancellationToken);
-    
+        ProcessResult result;
+        try
+        {
+            result = await processRunner
+                .RunAsync(
+                    options.ExecutablePath,
+                    arguments,
+                    options.Timeout,
+                    cancellationToken); 
+        }
+        catch (Win32Exception ex)
+        {
+            return ScanResult.Failed(
+                Name,
+                $"Gitleaks scan failed to start: {ex.Message}", 
+                stopwatch.Elapsed);
+        }
+        
         if (result.TimedOut)
         {
             return ScanResult.Failed(
@@ -118,6 +128,48 @@ public sealed class GitLeaksScanner(
                     Name, 
                     "Gitleaks scan found leaks but returned no findings.", 
                     stopwatch.Elapsed);
+            }
+
+            if (request.Mode == ScanMode.WorkingDirectory)
+            {
+                var updatedFindings = new List<Finding>();
+
+                foreach (var finding in findings)
+                {
+                    GitIgnoreStatus ignoreStatus = GitIgnoreStatus.CouldNotCheck;
+
+                    try
+                    {
+                        var ignoreResult = await processRunner
+                            .RunAsync(
+                                "git",
+                                ["-C", repoPath, "check-ignore", "-q", "--", finding.FilePath],
+                                TimeSpan.FromSeconds(10),
+                                cancellationToken);
+                        
+                        if (ignoreResult.ExitCode == 0)
+                        {
+                            ignoreStatus = GitIgnoreStatus.Ignored;
+                        }
+
+                        if (ignoreResult.ExitCode == 1)
+                        {
+                            ignoreStatus = GitIgnoreStatus.NotIgnored;
+                        }
+                    }
+                    catch (Win32Exception)
+                    {
+                        // Could not check, so keeps ignoreStatus as CouldNotCheck
+                    }
+
+                    updatedFindings.Add(
+                        finding with 
+                    { 
+                        GitIgnoreStatus = ignoreStatus 
+                    });
+                }
+
+                findings = updatedFindings;
             }
 
             return ScanResult.Succeeded(

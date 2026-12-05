@@ -11,4 +11,6 @@ public sealed record Finding
     public string? Commit { get; init; }
     public string? Author { get; init; }
     public string? Date { get; init; }
+    public GitIgnoreStatus GitIgnoreStatus { get; init; } 
+        = GitIgnoreStatus.NotChecked;
 }
