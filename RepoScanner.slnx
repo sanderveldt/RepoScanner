@@ -4,4 +4,7 @@
     <Project Path="src/RepoScanner.Mcp/RepoScanner.Mcp.csproj" />
     <Project Path="src/RepoScanner.Scanners/RepoScanner.Scanners.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/tests.csproj" />
+  </Folder>
 </Solution>
