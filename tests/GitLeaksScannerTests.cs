@@ -46,6 +46,46 @@ public class GitLeaksScannerTests
     }
 
     [Fact]
+    public async Task GitHistoryModeReturnsCorrectArguments()
+    {
+        var repoPath = Path.GetTempPath();
+        var runner = new TestProcessRunner(
+            new ProcessResult
+            {
+                ExitCode = 0,
+                StandardOutput = "[]",
+                TimedOut = false
+            });
+
+        var scanner = new GitLeaksScanner(
+            runner,
+            new GitLeaksOptions());
+        
+        var result = await scanner
+            .ScanAsync(new ScanRequest
+            {
+                RepoPath = repoPath,
+                Mode = ScanMode.GitHistory
+            });
+        
+        string[] expectedArguments =
+        [
+            "git",
+            "--report-format", "json",
+            "--report-path", "-",
+            "--exit-code", GitLeaksOptions.ExitCode.ToString(),
+            "--no-banner",
+            "--redact",
+            repoPath
+        ];
+
+        Assert.NotNull(runner.LastArguments);
+        Assert.Equal(
+            expectedArguments, 
+            runner.LastArguments);
+    }
+
+    [Fact]
     public async Task ExitCodeZeroWithEmptyReportReturnsNoFindings()
     {
         var runner = new TestProcessRunner(
@@ -98,6 +138,10 @@ public class GitLeaksScannerTests
             "Gitleaks scan timed out.", 
             result.Error);
     }
+
+
+
+
 
 
 }

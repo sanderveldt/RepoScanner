@@ -105,7 +105,7 @@ public sealed class GitLeaksScanner(
             return ScanResult.Failed(
                 Name, 
                 errorMessage, 
-                stopwatch.Elapsed);
+                stopwatch.Elapsed); 
         }
 
         if (string.IsNullOrWhiteSpace(result.StandardOutput))
