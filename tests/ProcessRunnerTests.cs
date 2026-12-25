@@ -28,13 +28,22 @@ public class ProcessRunnerTests
     public async Task RunAsync_WhenTimedOut_ReturnsTimedOutProcessResult()
     {
         var processRunner = new ProcessRunner();
-        string[] arguments = ["--version"];
+        string fileName = string.Empty;
+        if (OperatingSystem.IsWindows())
+        {
+            fileName = "powershell.exe";
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            fileName = "pwsh";
+        }
+        string[] arguments = ["-NoProfile","-Command", "Start-Sleep -Seconds 32"];
 
         var result = await processRunner
             .RunAsync(
-                "git",
+                fileName,
                 arguments,
-                TimeSpan.FromMilliseconds(1));
+                TimeSpan.FromMilliseconds(32));
         
         Assert.Empty(result.StandardError);
         Assert.True(result.TimedOut);
@@ -47,15 +56,24 @@ public class ProcessRunnerTests
     public async Task RunAsync_WhenCancelled_ThrowsOperationCanceledException()
     {
         var processRunner = new ProcessRunner();
-        string[] arguments = ["--version"];
+        string fileName = string.Empty;
+        if (OperatingSystem.IsWindows())
+        {
+            fileName = "powershell.exe";
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            fileName = "pwsh";
+        }
+        string[] arguments = ["-NoProfile","-Command", "Start-Sleep -Seconds 32"];
         using var tokenSource = new CancellationTokenSource();
         var cancelToken = tokenSource.Token;
 
         var task = processRunner
             .RunAsync(
-                "git",
+                fileName,
                 arguments,
-                TimeSpan.FromSeconds(10),
+                TimeSpan.FromSeconds(32),
                 cancelToken);
         tokenSource.Cancel();
 
