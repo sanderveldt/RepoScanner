@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+
+jobs:
+  backend:
+    name: Solution and Tests
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      
+      - name: Build solution 
+        run: dotnet build RepoScanner.slnx --configuration Release
+      
+      - name: Run tests
+        run: dotnet test RepoScanner.slnx --configuration Release --no-build
