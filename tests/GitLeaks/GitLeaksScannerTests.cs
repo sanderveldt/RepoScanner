@@ -1,7 +1,10 @@
+using System.Text.Json;
 using RepoScanner.Core.Models;
 using RepoScanner.Scanners.GitLeaks;
 using RepoScanner.Scanners.Processes;
 using RepoScanner.Tests.Helpers;
+
+namespace RepoScanner.Tests.GitLeaks;
 
 public class GitLeaksScannerTests
 {
@@ -139,9 +142,48 @@ public class GitLeaksScannerTests
             result.Error);
     }
 
+    [Fact]
+    public async Task ExitCode32WithValidReportReturnsFindings()
+    {
+        var runner = new TestProcessRunner(
+            new ProcessResult
+            {
+                ExitCode = GitLeaksOptions.ExitCode,
+                StandardOutput = JsonSerializer
+                    .Serialize(new[]
+                    {
+                        new
+                        {
+                            RuleID = "generic-api-key",
+                            Description = "Generic API Key",
+                            File = "src/config.json",
+                            StartLine = 32,
+                            EndLine = 32,
+                            Fingerprint = "example-fingerprint",
+                            Commit = "test commit",
+                            Author = "Test author"
+                        }
+                    }),
+                TimedOut = false
+            });
+        
+        var scanner = new GitLeaksScanner(
+            runner,
+            new GitLeaksOptions());
+        
+        var result = await scanner
+            .ScanAsync(new ScanRequest
+            {
+                RepoPath = Path.GetTempPath(),
+                Mode = ScanMode.GitHistory
+            });
+        
+        Assert.True(result.Success);
+        Assert.Null(result.Error);
+        Assert.True(result.HasFindings);
+        Assert.Single(result.Findings);
+    }
 
-
-
-
+    
 
 }

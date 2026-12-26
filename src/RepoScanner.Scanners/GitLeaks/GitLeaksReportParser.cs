@@ -29,7 +29,7 @@ internal static class GitLeaksReportParser
         {
             RuleId = item.RuleID,
             Description = item.Description,
-            FilePath = ToRelativePath(item.File, repoRoot),
+            FilePath = NormalizeFilePath(item.File, repoRoot),
             StartLine = item.StartLine,
             EndLine = item.EndLine,
             Fingerprint = item.Fingerprint,
@@ -38,7 +38,7 @@ internal static class GitLeaksReportParser
             Date = item.Date
         };
     
-    private static string ToRelativePath(
+    private static string NormalizeFilePath(
         string filePath, 
         string repoRoot)
     {

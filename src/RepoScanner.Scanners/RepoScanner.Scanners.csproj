@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\RepoScanner.Core\RepoScanner.Core.csproj" />
   </ItemGroup>
 
